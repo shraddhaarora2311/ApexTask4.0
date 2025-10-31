@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Task 4 - Full Project</title>
+<style>
+  body{font-family:Arial;margin:20px;background:#f9f9f9;}
+  h2{color:#333;}
+  section{background:#fff;padding:15px;margin:10px 0;border-radius:10px;box-shadow:0 0 5px #ccc;}
+  input,button,select{padding:6px;margin:3px;}
+  button{background:#28a745;color:#fff;border:none;border-radius:5px;cursor:pointer;}
+  .product{border:1px solid #ddd;margin:5px;padding:8px;border-radius:8px;}
+</style>
+</head>
+<body>
+
+<h1>Task 4 – Portfolio | To-Do | Products</h1>
+
+<!-- 1️⃣ Portfolio -->
+<section>
+  <h2>About Me</h2>
+  <p>Hello! I'm Shraddha, a B.Tech CSE student.</p>
+  <form id="contactForm">
+    <input type="text" id="name" placeholder="Your name" required>
+    <input type="email" id="email" placeholder="Your email" required>
+    <button type="submit">Send</button>
+  </form>
+  <p id="msg"></p>
+</section>
+
+<!-- 2️⃣ To-Do List with Local Storage -->
+<section>
+  <h2>To-Do List</h2>
+  <input type="text" id="taskInput" placeholder="Add task">
+  <button onclick="addTask()">Add</button>
+  <ul id="list"></ul>
+</section>
+
+<!-- 3️⃣ Product Listing (Filter + Sort) -->
+<section>
+  <h2>Products</h2>
+  <select id="filter" onchange="showProducts()">
+    <option value="all">All</option>
+    <option value="Electronics">Electronics</option>
+    <option value="Clothes">Clothes</option>
+  </select>
+  <select id="sort" onchange="showProducts()">
+    <option value="none">Default</option>
+    <option value="asc">Price ↑</option>
+    <option value="desc">Price ↓</option>
+  </select>
+  <div id="products"></div>
+</section>
+
+<script>
+// 🧠 1. Portfolio
+document.getElementById("contactForm").addEventListener("submit", e=>{
+  e.preventDefault();
+  const n=document.getElementById("name").value;
+  document.getElementById("msg").textContent=Thanks ${n}! Message sent.;
+  e.target.reset();
+});
+
+// 📝 2. To-Do App
+let tasks = JSON.parse(localStorage.getItem("tasks")||"[]");
+function showTasks(){
+  const list=document.getElementById("list");
+  list.innerHTML="";
+  tasks.forEach((t,i)=>{
+    list.innerHTML+=<li>${t} <button onclick="delTask(${i})">❌</button></li>;
+  });
+  localStorage.setItem("tasks",JSON.stringify(tasks));
+}
+function addTask(){
+  const t=document.getElementById("taskInput").value.trim();
+  if(t){tasks.push(t);document.getElementById("taskInput").value="";showTasks();}
+}
+function delTask(i){tasks.splice(i,1);showTasks();}
+showTasks();
+
+// 🛍 3. Product Filter + Sort
+const items=[
+  {name:"Laptop",cat:"Electronics",price:50000},
+  {name:"T-shirt",cat:"Clothes",price:800},
+  {name:"Headphones",cat:"Electronics",price:2000}
+];
+function showProducts(){
+  let list=items.slice();
+  const f=document.getElementById("filter").value, s=document.getElementById("sort").value;
+  if(f!=="all") list=list.filter(x=>x.cat===f);
+  if(s==="asc") list.sort((a,b)=>a.price-b.price);
+  if(s==="desc") list.sort((a,b)=>b.price-a.price);
+  document.getElementById("products").innerHTML=list.map(p=><div class='product'>${p.name} - ₹${p.price}</div>).join("");
+}
+showProducts();
+</script>
+
+</body>
+</html>
